@@ -239,6 +239,7 @@ class DataSourceManager:
                 "营收增速(%)": fc.get("revenue_growth_pct"),
                 "净利增速(%)": fc.get("net_profit_growth_pct"),
                 "负债率(%)": fc.get("debt_ratio_pct"),
+                "排除原因": fc.get("_excluded", {}),
                 "财务数据来源": fc.get("_source"),
                 "财务指标披露日": fc.get("_metric_publication_dates") or {},
                 "财务指标计算口径": fc.get("_metric_methods") or {},

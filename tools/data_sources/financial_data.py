@@ -44,7 +44,7 @@ class FinancialDataSource:
             "行业": industry,
             "公司财务": companies,
             "指标说明": [
-                "revenue_growth_pct: 主营业务收入同季度同比增速(%，按MBRevenue计算)",
+                "revenue_growth_pct: 供应商 MBRevenue 同期同比(%，业务口径须核对原表)",
                 "net_profit_growth_pct: 净利润同比增速(%)",
                 "roe_pct: ROE(%)",
                 "gross_margin_pct: 毛利率(%)",
@@ -151,6 +151,7 @@ class FinancialDataSource:
             "debt_ratio_pct": None,
         }
         profit_cache = {}
+        revenue_inputs = {}
 
         def rows_for(method, year, quarter):
             """Validate schema, record date and publication date per result."""
@@ -170,6 +171,8 @@ class FinancialDataSource:
                     if not isinstance(raw, (list, tuple)) or len(raw) != len(fields):
                         continue
                     row = dict(zip(fields, raw))
+                    if row.get("code") not in (None, "", full_code):
+                        continue
                     if row.get("statDate") != expected:
                         continue
                     pub = row.get("pubDate")
@@ -210,17 +213,23 @@ class FinancialDataSource:
                            row.get("pubDate"), "profit.roeAvg")
                 set_metric("gross_margin_pct", _pct(row.get("gpMargin")), year, quarter,
                            row.get("pubDate"), "profit.gpMargin")
-                if metrics["revenue_growth_pct"] is None:
+                if metrics["revenue_growth_pct"] is None and row.get("code") == full_code:
                     cur = _number(row.get("MBRevenue"))
                     if cur is None or cur < 0:
                         continue
                     for prior in get_profit_rows(year - 1, quarter):
                         baseline = _number(prior.get("MBRevenue"))
-                        if baseline is None or baseline <= 0:
+                        if prior.get("code") != full_code or baseline is None or baseline <= 0:
                             continue
                         change = (cur / baseline - 1) * 100
                         if not math.isfinite(change):
                             continue
+                        for key, point, y in (("current", row, year), ("prior", prior, year - 1)):
+                            revenue_inputs[key] = {
+                                "field": "profit.MBRevenue", "code": code,
+                                "period": f"{y}Q{quarter}", "amount": str(point["MBRevenue"]),
+                                "published": point.get("pubDate"),
+                            }
                         set_metric(
                             "revenue_growth_pct", round(change, 2),
                             year, quarter, row.get("pubDate"),
@@ -261,6 +270,7 @@ class FinancialDataSource:
             "_metric_periods": metric_periods,
             "_metric_publication_dates": metric_publication_dates,
             "_metric_methods": metric_methods,
+            "_revenue_inputs": revenue_inputs,
         }
 
     @staticmethod

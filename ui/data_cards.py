@@ -9,7 +9,9 @@ def render_data_cards(context: dict):
     from tools import DataSourceManager
 
     raw = context.get("raw_data", {})
-    summary = DataSourceManager.build_summary(raw)
+    summary = DataSourceManager.build_summary({
+        **raw, "financial_data": context.get("financial_data", raw.get("financial_data", {}))
+    })
     dims = summary.get("各维度明细", {})
 
     user_data = dims.get("用户补充数据", {})
@@ -85,6 +87,7 @@ def _render_market_and_financial(mkt: dict, fin: dict):
             if indicators:
                 st.markdown(f"指标：{' / '.join(indicators)}")
 
+            st.caption("收入同比按供应商 MBRevenue 复算。不可比、缺原值或已知口径冲突的值留空，须复核原表。")
             fin_cos = fin.get("公司", []) or []
             with st.expander(f"查看全部财务指标 ({len(fin_cos)} 家公司)"):
                 if fin_cos:
@@ -97,7 +100,7 @@ def _render_market_and_financial(mkt: dict, fin: dict):
                             "数据期间": "财报季度",
                             "ROE(%)": st.column_config.NumberColumn("ROE%", format="%+.1f"),
                             "毛利率(%)": st.column_config.NumberColumn("毛利率%", format="%.1f"),
-                            "营收增速(%)": st.column_config.NumberColumn("营收增速%", format="%+.1f"),
+                            "营收增速(%)": st.column_config.NumberColumn("MBRevenue 同比%", format="%+.1f"),
                             "净利增速(%)": st.column_config.NumberColumn("净利增速%", format="%+.1f"),
                             "负债率(%)": st.column_config.NumberColumn("负债率%", format="%.1f"),
                         },

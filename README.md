@@ -1,5 +1,7 @@
 # AI Research Agent
 
+**Research checks.** Revenue growth is recomputed from retained MBRevenue inputs. Comparisons use one period per metric, favoring the largest sample and then the latest period. Only two issuer-periods have independent filing checks. [Read the replay and limitations](case-studies/ai-compute-2026-10.md).
+
 **An early-stage, evidence-aware workflow for investment research — from data collection to a reviewable report.**
 
 [Try the public demo](https://away928.github.io/ai-research-agent/) · [v0.1.4 release](https://github.com/Away928/ai-research-agent/releases/tag/v0.1.4) · [MIT License](LICENSE) · [中文简介](#中文简介)

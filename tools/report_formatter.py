@@ -10,6 +10,7 @@ import re
 from datetime import datetime
 from typing import List, Dict
 from tools.claim_audit import audit_financial_markers
+from tools.research_review import review
 
 
 class ReportFormatter:
@@ -41,6 +42,10 @@ class ReportFormatter:
         header = self._build_header(industry, work_log, context)
         footer = self._build_footer(work_log, context, raw_content)
 
+        if not (context or {}).get("demo_mode"):
+            notes = review(raw_content, (context or {}).get("raw_data") or {})
+            if notes:
+                header += "\n\n" + notes
         content = self._clean_content(raw_content)
 
         return f"{header}\n\n{content}\n\n{footer}"
@@ -291,7 +296,7 @@ class ReportFormatter:
             return ""
         return (
             "### D. 采集财务数字对照（非事实核验）\n\n"
-            "以下 ID 仅指向本次采集的数据记录，不能证明供应商数字正确，"
+            "此表保留原始值，包括复核中排除的记录。以下 ID 仅指向本次采集的数据记录，不能证明供应商数字正确，"
             "也不代表 AI 正文已逐项完成证据比对。报告期未知时不得以采集时间代替。\n\n"
             "| 记录 ID | 股票代码 | 公司 | 指标 | 数值（%） | 报告期 | 采集来源标签 | 披露日期 | API字段或推导口径 |\n"
             "|---|---|---|---|---:|---|---|---|---|\n"

@@ -99,6 +99,11 @@ def test_synthetic_four_stage_workflow_reports_a_mismatched_claim(monkeypatch, t
     assert "| 4 | investment_thesis |" in report
     assert "可机读标记共 2 条；采集数值匹配 1 条，需复核 1 条" in report
     assert "value_mismatch" in report
+    assert "研究复核" in report and "缺两期原值" in report
+    assert agent.context["raw_data"]["financial_data"]["公司财务"][0]["revenue_growth_pct"] == 12.0
+    assert agent.context["financial_data"]["公司财务"][0]["revenue_growth_pct"] is None
+    assert '"MBRevenue同比中位数(%)": null' in agent.llm.prompts[2][1]
+    assert "缺两期原值" in agent.llm.prompts[1][1]
     assert "2025Q3" in report and "2025Q2" in report
     assert "SYNTHETIC_TEST_FINANCIAL" in report
     assert "虚构能源指数" in agent.llm.prompts[0][1]

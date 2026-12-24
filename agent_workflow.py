@@ -22,6 +22,7 @@ sys.path.insert(0, str(TOOLS_DIR))
 from llm_client import LLMClient
 from tools.data_sources import DataSourceManager
 from tools.report_formatter import ReportFormatter
+from tools.research_review import comparable, RULES
 from tools.user_data import UserDataManager
 from agent_helpers import (
     STAGE_CONFIG,
@@ -77,7 +78,7 @@ class AIResearchAgentV2:
     def _load_prompt(self, name: str) -> str:
         path = PROMPTS_DIR / f"{name}.md"
         if path.exists():
-            return path.read_text(encoding="utf-8")
+            return path.read_text(encoding="utf-8") + RULES
         return f"请分析 {self.industry} 行业。"
 
     # ═════════════════════════════════════════════════════════
@@ -106,7 +107,7 @@ class AIResearchAgentV2:
         self.data_manager.print_summary(raw_data)
         self.context["raw_data"] = raw_data
         self.context["market_data"] = raw_data.get("market_data", {})
-        self.context["financial_data"] = raw_data.get("financial_data", {})
+        self.context["financial_data"] = comparable(raw_data.get("financial_data"))
         self.context["announcement_data"] = raw_data.get("announcement_data", {})
         self.context["news_data"] = raw_data.get("news_data", {})
         self.context["user_supplements"] = raw_data.get("user_supplements", {})
@@ -128,7 +129,7 @@ class AIResearchAgentV2:
         self.log("data_collection", duration, "",
                  f"四维数据采集完成，{module_count}个数据模块")
         observed = any(
-            DataSourceManager._has_payload(key, raw_data.get(key))
+            DataSourceManager._has_payload(key, self.context.get(key))
             for key in ("market_data", "financial_data",
                         "announcement_data", "news_data")
         )
@@ -166,6 +167,7 @@ class AIResearchAgentV2:
                 "指数涨跌幅": mkt.get('行情', {}).get('index_change_pct', ''),
             },
             "财务摘要": {
+                "可比样本": fin.get("可比样本"),
                 "公司数量": len(fin.get('公司财务', [])),
                 "前8家": [
                     {"名称": c.get('name'), "ROE(%)": c.get('roe_pct'),
@@ -176,6 +178,7 @@ class AIResearchAgentV2:
                      "财务指标报告期": c.get('_metric_periods') or {},
                      "财务指标披露日": c.get('_metric_publication_dates') or {},
                      "财务指标计算口径": c.get('_metric_methods') or {},
+                     "排除原因": c.get("_excluded", {}),
                      "财务来源": c.get('_source', ''),
                      "财务指标证据ID": {
                          key: f"FIN-{c.get('code')}-{key}"
@@ -216,7 +219,7 @@ class AIResearchAgentV2:
                 "注意": (
                     "财务指标为空可能是公司尚未披露、供应商缺失或接口失败；"
                     "不能自行判断是哪种原因。"
-                    "主营业务收入同季度同比由MBRevenue当前及上年同季度计算，"
+                    "供应商字段同比由MBRevenue当前及上年同季度计算，"
                     "净利润同比来自YOYNI，资产负债率来自liabilityToAsset。"
                     "不同季度指标不能未经说明就当作同一时间横截面比较。"
                     "分析应注明各指标有效公司样本数及报告期。"
@@ -337,12 +340,17 @@ class AIResearchAgentV2:
 
         raw_stats = {
             "PE中位数": mkt.get('行情', {}).get('pe_median'),
-            "PE范围": (round(min(valid_pe), 1), round(max(valid_pe), 1)) if valid_pe else None,
+            "公司表正PE范围": (round(min(valid_pe), 1), round(max(valid_pe), 1)) if valid_pe else None,
             "总市值(亿)": mkt.get('行情', {}).get('market_cap_total'),
-            "成分股数量": len(valid_pe),
-            "行业平均ROE(%)": round(statistics.mean(valid_roe), 1) if valid_roe else None,
-            "营收增速中位数(%)": round(statistics.median(valid_growth), 1) if valid_growth else None,
-            "负债率均值(%)": round(statistics.mean(valid_debt), 1) if valid_debt else None,
+            "成分股数量": len(mkt.get("成分股") or []),
+            "公司表样本数": len(companies),
+            "公司表正PE数量": len(valid_pe),
+            "财务记录可比样本": self.context.get("financial_data", {}).get("可比样本"),
+            "公司表聚合有效数": {"ROE": len(valid_roe), "MBRevenue同比": len(valid_growth),
+                            "资产负债率": len(valid_debt)},
+            "样本平均ROE(%)": round(statistics.mean(valid_roe), 2) if len(valid_roe) >= 2 else None,
+            "MBRevenue同比中位数(%)": round(statistics.median(valid_growth), 2) if len(valid_growth) >= 2 else None,
+            "负债率均值(%)": round(statistics.mean(valid_debt), 2) if len(valid_debt) >= 2 else None,
             "公司财务记录（待核验）": companies,
             "近期新闻": [n.get('title', '') for n in (nws.get('新闻', []) or [])[:5]],
             "用户补充数据": UserDataManager.summarize_supplements(

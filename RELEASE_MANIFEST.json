@@ -1,5 +1,5 @@
 {
-  "release": "v0.1.4",
+  "release": "v0.1.4+main.20261224",
   "origin_history_included": false,
   "all_files_allowlisted": true,
   "files": [
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "c7d116a8b714e64e42a046d6cc77b5bde7443c52f6d6ecff0ab3a31669cf02a1",
-      "bytes": 9923
+      "sha256": "0647ff97471b3d72f92fd4e48834108c3620b9a43decff3bbeffdfea9dd46616",
+      "bytes": 10228
     },
     {
       "path": "SECURITY.md",
@@ -60,18 +60,18 @@
     },
     {
       "path": "agent_workflow.py",
-      "sha256": "5c4a0c7de44a9f1ff9053dd10185b35c7f47902253ab3dbd9fe856df01d62ecb",
-      "bytes": 23689
+      "sha256": "f65f79ed086707b78cfe2e51d6a2fa46f5bcbc65ae03520710b5a7bb96a352e8",
+      "bytes": 24298
     },
     {
       "path": "app.py",
-      "sha256": "c66a8c69f0adfa9f2a400aa75284d4161de799a95da80038d2386eba03b8efec",
-      "bytes": 14921
+      "sha256": "eccb113a15d5cf5aeaf0d8dd1ec5c227111c6d29bdbeaf8ee273174b51b76f64",
+      "bytes": 14884
     },
     {
       "path": "case-studies/ai-compute-2026-10.md",
-      "sha256": "9ea805effea3377bb66b54e08246a3a3894d5f393ebb127237e1f00e130a4c5b",
-      "bytes": 1211
+      "sha256": "68eff23cc417bbe567c1cbf9bbd64c5fb1f7c7394fa3bbb486e7495f7efc0741",
+      "bytes": 2312
     },
     {
       "path": "case-studies/semiconductor-2026-07.md",
@@ -100,18 +100,18 @@
     },
     {
       "path": "prompts/company_deep_dive.md",
-      "sha256": "8b7b8d81e62bed4b241cb5e18b6be77aab51fc4e395d8d240896a28734019af7",
-      "bytes": 4227
+      "sha256": "bed09214c08f254ae2dbe4317b501cc93ab515158260783859c6ae65d6696854",
+      "bytes": 4444
     },
     {
       "path": "prompts/industry_overview.md",
-      "sha256": "4d5f1b8def193f1f81097e08e24bafd812520a3dc781106b15ed460c93fa0489",
-      "bytes": 3018
+      "sha256": "ae58206d39fa66538acdc409842b8ba04e44ec9f739f78e2037644171c9769c0",
+      "bytes": 3023
     },
     {
       "path": "prompts/investment_thesis.md",
-      "sha256": "7161c755822716043908ace4a0aeefc1638f415df972bd14a7c672000880913c",
-      "bytes": 5776
+      "sha256": "0fc98a1cca913ddd9bc128107863d4801e466bab262efad729b6525f222472e1",
+      "bytes": 5709
     },
     {
       "path": "prompts/system_prompts.py",
@@ -200,8 +200,8 @@
     },
     {
       "path": "tests/test_offline_research_workflow.py",
-      "sha256": "5f7d400ad01c3a6a72b780f07a999dc8b0885c1d1b90bf47913e7576011d130e",
-      "bytes": 13375
+      "sha256": "832874e431a74fc0fe7ed4ab9d939ad0ec51c805864dc543db65b3030ebdac5c",
+      "bytes": 13771
     },
     {
       "path": "tests/test_research_result.py",
@@ -269,6 +269,11 @@
       "bytes": 1208
     },
     {
+      "path": "tests/tools/test_research_review.py",
+      "sha256": "81dc1a139a8ff6c7c571f1f5768c4bd5e28de2e9b7a80e4ef8a0f0b66ab8ccbb",
+      "bytes": 4039
+    },
+    {
       "path": "tests/tools/test_user_data.py",
       "sha256": "ac8a055dc684c1954ff0f4f35ed7f5c65cf60be638b1571f254e586ff1eedc5c",
       "bytes": 5726
@@ -295,13 +300,13 @@
     },
     {
       "path": "tools/collection_brief.py",
-      "sha256": "934538db60a1f26160cc124421fdea68a209ad4391dba3e9428097d76ca93685",
-      "bytes": 6538
+      "sha256": "5ceaadb7e84deefa6026b336b095d47bc12cb3b9395949db6ecdfde4bea0cd61",
+      "bytes": 6944
     },
     {
       "path": "tools/data_sources/__init__.py",
-      "sha256": "eb709e4caba5d6f209efe491f6ebe2c32033dc94108e61373ff86d0e6f14eafd",
-      "bytes": 12260
+      "sha256": "9446d398f41b10293238dac65b99a1ab063aab7de2a02c132485562e705cf07e",
+      "bytes": 12317
     },
     {
       "path": "tools/data_sources/announcement_data.py",
@@ -310,8 +315,8 @@
     },
     {
       "path": "tools/data_sources/financial_data.py",
-      "sha256": "1682f263826e9ed1f3f0391d4f82a1ac7bbfebaa453aa4346560ea7775438424",
-      "bytes": 15886
+      "sha256": "e1ca87f723204548e6753c7b670ea9bef9a1e2cfeeb2249c6b2635569321e2be",
+      "bytes": 16550
     },
     {
       "path": "tools/data_sources/industry_config.py",
@@ -360,8 +365,13 @@
     },
     {
       "path": "tools/report_formatter.py",
-      "sha256": "bc1c7fc0664f43aecdb48444abeea1942bf6d376849787c790fa05b1b215bbf5",
-      "bytes": 13913
+      "sha256": "1f541c182d47504a1f8ae399371867582226b8134826f89c41398eb7e6f9c677",
+      "bytes": 14202
+    },
+    {
+      "path": "tools/research_review.py",
+      "sha256": "0a29f69b875c0186951141caa8c34baa29dad8759636ee2b094857806ea7250c",
+      "bytes": 8871
     },
     {
       "path": "tools/user_data.py",
@@ -380,8 +390,8 @@
     },
     {
       "path": "ui/data_cards.py",
-      "sha256": "536647520a1c78f752f749b84b7a9bead1a58507079930ea0649397cdf836b17",
-      "bytes": 7981
+      "sha256": "90f734134cd10b0da9c98ee87425d77a275d1810469f832a847832478569c356",
+      "bytes": 8229
     },
     {
       "path": "ui/demo.py",

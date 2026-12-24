@@ -5,12 +5,13 @@ contents of user uploads, credentials, model prompts, or arbitrary raw JSON.
 """
 
 from datetime import datetime
+from tools.research_review import comparable
 
 
 FIELDS = (
     ("roe_pct", "ROE"),
     ("gross_margin_pct", "毛利率"),
-    ("revenue_growth_pct", "主营业务收入同比"),
+    ("revenue_growth_pct", "供应商 MBRevenue 同比"),
     ("net_profit_growth_pct", "净利润同比"),
     ("debt_ratio_pct", "资产负债率"),
 )
@@ -101,7 +102,7 @@ def format_collection_brief(industry: str, raw_data: dict) -> str:
     else:
         lines.append("未获取到可供列示的成分股。")
     lines += ["", "## 3. 财务样本与指标报告期（最多 12 家）", ""]
-    fin = data.get("financial_data") or {}
+    fin = comparable(data.get("financial_data"))
     companies = fin.get("公司财务") or []
     lines.append(f"本次财务记录数：{len(companies)}。不同指标可能属于不同季度，不能直接混为同一横截面。")
     lines.append("")
@@ -112,6 +113,12 @@ def format_collection_brief(industry: str, raw_data: dict) -> str:
                 continue
             periods = company.get("_metric_periods") or {}
             for key, label in FIELDS:
+                reason = company.get("_excluded", {}).get(key)
+                if reason and reason != "缺失或非数值":
+                    financial_rows.append((
+                        company.get("name"), company.get("code"), label,
+                        "排除：" + reason, periods.get(key), company.get("_source"),
+                    ))
                 val = company.get(key)
                 if val is not None:
                     financial_rows.append((

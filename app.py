@@ -311,12 +311,12 @@ if started and industry:
                         "不代表采集失败。"
                     )
 
-        # 阶段 2/3/4 完成后展示中间报告
-        if i >= 1 and output and len(output) > 50:
-            stage_keys = {1: "industry_overview", 2: "company_deep_dive", 3: "investment_thesis"}
+        # Only offer the final draft with its review notes and source appendix.
+        if i in (1, 2) and output and len(output) > 50:
+            stage_keys = {1: "industry_overview", 2: "company_deep_dive"}
             stage_key = stage_keys[i]
             stage_reports[stage_key] = output
-            icons = {1: ("🔍", "行业全景分析"), 2: ("🏢", "公司深度分析"), 3: ("📈", "投资研判（最终报告）")}
+            icons = {1: ("🔍", "行业全景分析"), 2: ("🏢", "公司深度分析")}
             icon, title = icons[i]
             with st.expander(f"{icon} {title} — 耗时 {elapsed:.0f}s", expanded=(i == 1)):
                 st.markdown(output)
